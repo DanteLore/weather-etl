@@ -132,3 +132,29 @@ One line per dataset. For full details, follow the link.
 | [pct](gov-etl/pct.md) | Propensity to Cycle Tool: cycling to work and school now and under scenarios, by area, home-work pair, school and route segment |
 | [osm](gov-etl/osm.md) | OpenStreetMap roads, paths, crossings, barriers and cycle parking for England, with cycling tags and a routable node list |
 | [osm_path_gradients](gov-etl/osm_path_gradients.md) | Gradients of OpenStreetMap roads and paths from the EA 1m lidar (West Berkshire and one London tile) |
+| [dfe_school_applications_offers](gov-etl/dfe_school_applications_offers.md) | DfE school applications and offers as published: preferences and offers for every state school in England, and by LA, 2014 onwards |
+| [lake.dfe_school_applications_offers](gov-etl/lake/dfe_school_applications_offers.md) | Preferences (1st/2nd/3rd/any) and offers by rank, one row per school, phase and admission year, 2014 onwards |
+| [dfe_school_census](gov-etl/dfe_school_census.md) | DfE January school census as published: every school in England, January 2012 onwards |
+| [lake.dfe_school_census](gov-etl/lake/dfe_school_census.md) | School census totals (headcount, FTE, FSM, EAL, ethnicity), one row per school and year, 2012 onwards |
+| [lake.dfe_school_census_year_groups](gov-etl/lake/dfe_school_census_year_groups.md) | Pupils by school, year and NC year group, with the cohort's Reception entry year, 2012 onwards |
+| [ons_population_estimates](gov-etl/ons_population_estimates.md) | ONS population estimates by single year of age and sex as published: LSOA, MSOA (2021 boundaries) and LA, mid-2011 onwards |
+| [lake.ons_population_estimates_syoa](gov-etl/lake/ons_population_estimates_syoa.md) | Population per area, mid-year, sex and single year of age, with the Reception entry year, mid-2011 onwards |
+| [ons_births](gov-etl/ons_births.md) | ONS live births by mother's area of residence as published: LSOA, MSOA and LA, mid-year and calendar year |
+| [lake.ons_births](gov-etl/lake/ons_births.md) | Live births per area and period, 2011 LSOAs bridged onto 2021 LSOAs where exact, with the Reception entry year |
+| [dfe_school_capacity](gov-etl/dfe_school_capacity.md) | DfE school capacity (SCAP) as published: school capacity and pupils on roll from 2009/10, LA pupil forecasts by planning area, every vintage from 2013 |
+| [lake.dfe_school_capacity](gov-etl/lake/dfe_school_capacity.md) | Net capacity, pupils on roll and unfilled places, one row per school and SCAP year, 2009/10 onwards |
+| [lake.dfe_school_capacity_forecasts](gov-etl/lake/dfe_school_capacity_forecasts.md) | LA pupil forecasts by planning area, year group, vintage and year forecast, with the outturn alongside |
+| [lake.dfe_school_planning_areas](gov-etl/lake/dfe_school_planning_areas.md) | Each school's SCAP planning areas per year, 2009/10 onwards |
+| [gias](gov-etl/gias.md) | DfE Get Information About Schools as published: every establishment and the links between URNs, one snapshot per load |
+| [lake.gias_establishments](gov-etl/lake/gias_establishments.md) | One row per URN (latest GIAS snapshot): type, status, open/close dates, capacity, trust, postcode, coordinates |
+| [lake.gias_links](gov-etl/lake/gias_links.md) | Predecessor/successor/merger links between URNs |
+| [lake.gias_school_lineage](gov-etl/lake/gias_school_lineage.md) | URN to a stable school lineage id across academy conversion and re-brokering |
+| [ofsted_inspections](gov-etl/ofsted_inspections.md) | Ofsted state-funded school inspections management information as published, every file since 2005 |
+| [lake.ofsted_inspections](gov-etl/lake/ofsted_inspections.md) | One row per Ofsted inspection since September 2005, judgements as published per grading scheme |
+| [dfe_sen_schools](gov-etl/dfe_sen_schools.md) | DfE special educational needs in England, school-level files as published, January 2011 onwards |
+| [lake.dfe_sen_schools](gov-etl/lake/dfe_sen_schools.md) | SEN support and statements/EHC plans by school and January census, with primary need |
+| [ofsted_parent_view](gov-etl/ofsted_parent_view.md) | Ofsted Parent View management information, every file since 2014/15; school-level answers from January 2018 |
+| [lake.parent_view_responses](gov-etl/lake/parent_view_responses.md) | Parent View answers by school, period, question and option |
+| [lake.parent_view_schools](gov-etl/lake/parent_view_schools.md) | Parent View by school and period: submissions, % recommend, % happy, % safe |
+| [dfe_ks2_schools](gov-etl/dfe_ks2_schools.md) | DfE key stage 2 attainment by school, EES data sets as published |
+| [lake.dfe_ks2_schools](gov-etl/lake/dfe_ks2_schools.md) | KS2 results by school and year, 2023-2025 |

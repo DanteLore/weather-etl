@@ -2,7 +2,7 @@
 
 Datasets produced by the [gov-etl](https://github.com/dantelore/gov-etl) pipeline. Open government data from UK public bodies — ONS, OS, HM Land Registry, Environment Agency, DfT, VOA, and others. All datasets are public and licensed under the Open Government Licence unless noted otherwise in the individual entry.
 
-All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database).
+All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`, `gias_establishments`, `gias_links`, `gias_school_lineage`, `ofsted_inspections`, `dfe_sen_schools`, `parent_view_responses`, `parent_view_schools`, `dfe_ks2_schools`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
 
 ## Load cadence
 
@@ -58,6 +58,32 @@ Coordinate columns are `x_coordinate` (easting) and `y_coordinate` (northing) in
 | [nomis_census_2011_travel](nomis_census_2011_travel.md) | `incoming.nomis_census_2011_travel_method`, `_commute_flows` | Census 2011 method of travel to work (OA to local authority) and home-to-work flows by method (MSOA, local authority) |
 | [ons_census_area_lookup_2011_2021](ons_census_area_lookup_2011_2021.md) | `incoming.ons_census_area_lookup_2011_2021` | How 2011 output areas, LSOAs and MSOAs map to 2021 ones |
 | [dft_national_travel_survey](dft_national_travel_survey.md) | `incoming.dft_nts_tables`, `incoming.dft_ntas_responses` | Every National Travel Survey table, and National Travel Attitudes Study waves 7–10 |
+| [dfe_school_applications_offers](dfe_school_applications_offers.md) | `incoming.dfe_school_applications_offers`, `incoming.dfe_applications_offers_la` | DfE school applications and offers as published: every state school in England (and by LA), 2014 onwards |
+| [lake.dfe_school_applications_offers](lake/dfe_school_applications_offers.md) | `lake.dfe_school_applications_offers` | Times each school was named 1st/2nd/3rd/any preference and offers by rank, one row per school, phase and admission year, 2014 onwards |
+| [dfe_school_census](dfe_school_census.md) | `incoming.dfe_school_census_values`, `incoming.dfe_school_census_la_year_groups` | DfE January school census as published: every school in England, every published value, January 2012 onwards |
+| [lake.dfe_school_census](lake/dfe_school_census.md) | `lake.dfe_school_census` | Headcount, FTE, FSM, EAL and ethnicity, one row per school and January census, 2012 onwards |
+| [lake.dfe_school_census_year_groups](lake/dfe_school_census_year_groups.md) | `lake.dfe_school_census_year_groups` | Headcount by NC year group, one row per school, census and year group, with the cohort's Reception entry year, 2012 onwards |
+| [ons_population_estimates](ons_population_estimates.md) | `incoming.ons_population_estimates_syoa` | ONS mid-year population estimates by single year of age and sex as published: LSOA and MSOA (2021 boundaries) and LA, mid-2011 onwards |
+| [lake.ons_population_estimates_syoa](lake/ons_population_estimates_syoa.md) | `lake.ons_population_estimates_syoa` | Population per LSOA, MSOA and LA, mid-year, sex and single year of age, with the Reception entry year, mid-2011 onwards |
+| [ons_births](ons_births.md) | `incoming.ons_births` | ONS live births by mother's area of residence as published: LSOA, MSOA and LA, mid-year (July-June) 1992/93 onwards and calendar year 2013 onwards |
+| [lake.ons_births](lake/ons_births.md) | `lake.ons_births` | Live births per LSOA, MSOA and LA and period, with 2011 LSOAs bridged onto 2021 LSOAs where exact and the Reception entry year |
+| [dfe_school_capacity](dfe_school_capacity.md) | `incoming.dfe_school_capacity_school`, `_la`, `_forecasts` | DfE school capacity (SCAP, May survey) as published: every school's net capacity and pupils on roll from 2009/10, and LA pupil forecasts by planning area, every vintage from 2013 |
+| [lake.dfe_school_capacity](lake/dfe_school_capacity.md) | `lake.dfe_school_capacity` | Net capacity, pupils on roll and unfilled places, one row per school and SCAP year, 2009/10 onwards |
+| [lake.dfe_school_capacity_forecasts](lake/dfe_school_capacity_forecasts.md) | `lake.dfe_school_capacity_forecasts` | LA pupil forecasts by planning area/LA, phase, NC year group, vintage and year forecast, with the outturn alongside, vintages 2013 onwards |
+| [lake.dfe_school_planning_areas](lake/dfe_school_planning_areas.md) | `lake.dfe_school_planning_areas` | Each school's primary and secondary planning area (code and name), per SCAP year, 2009/10 onwards |
+| [gias](gias.md) | `incoming.gias_establishments`, `incoming.gias_links` | DfE Get Information About Schools as published: every establishment (open and closed) and the links between URNs, one snapshot per load |
+| [lake.gias_establishments](lake/gias_establishments.md) | `lake.gias_establishments` | One row per URN, latest snapshot: type, status, open/close dates, phase, capacity, trust, postcode, coordinates |
+| [lake.gias_links](lake/gias_links.md) | `lake.gias_links` | Predecessor/successor/merger links between URNs, latest snapshot |
+| [lake.gias_school_lineage](lake/gias_school_lineage.md) | `lake.gias_school_lineage` | URN to a stable school lineage id across academy conversion and re-brokering |
+| [ofsted_inspections](ofsted_inspections.md) | `incoming.ofsted_inspections_values` | Ofsted state-funded school inspections management information as published, long, every file since 2005 |
+| [lake.ofsted_inspections](lake/ofsted_inspections.md) | `lake.ofsted_inspections` | One row per inspection since September 2005, each grading scheme's judgements as published |
+| [dfe_sen_schools](dfe_sen_schools.md) | `incoming.dfe_sen_schools_values` | DfE special educational needs in England, school-level files as published, January 2011 onwards |
+| [lake.dfe_sen_schools](lake/dfe_sen_schools.md) | `lake.dfe_sen_schools` | SEN support and statements/EHC plans by school and January census, with primary need, 2011 onwards |
+| [ofsted_parent_view](ofsted_parent_view.md) | `incoming.ofsted_parent_view_values` | Ofsted Parent View management information, every file since 2014/15; school-level answers as published from January 2018 |
+| [lake.parent_view_responses](lake/parent_view_responses.md) | `lake.parent_view_responses` | Parent View: % of submissions per answer, by school, period, question and option, 2018 onwards |
+| [lake.parent_view_schools](lake/parent_view_schools.md) | `lake.parent_view_schools` | Parent View by school and period: submissions, % recommend, % happy, % safe |
+| [dfe_ks2_schools](dfe_ks2_schools.md) | `incoming.dfe_ks2_schools_values` | DfE key stage 2 attainment by school (EES performance and school information data sets) as published |
+| [lake.dfe_ks2_schools](lake/dfe_ks2_schools.md) | `lake.dfe_ks2_schools` | KS2 results by school and year, 2023-2025: RWM expected/higher, progress (2023), disadvantaged pupils |
 | [pct](pct.md) | `incoming.pct_commute_zones`, `_commute_od`, `_school_zones`, `_schools`, `_route_network` | Propensity to Cycle Tool: cycling now (2011) and under scenarios, by area, home-work pair, school and road segment |
 | [osm](osm.md) | `incoming.osm_paths`, `incoming.osm_points` | OpenStreetMap roads and paths (6.6M ways) with cycling tags and node IDs, plus crossings, barriers and cycle parking, England |
 | [osm_path_gradients](osm_path_gradients.md) | `incoming.osm_path_gradients` | Climb and steepest 50 m of every road and path where the 1m lidar is loaded |
@@ -113,6 +139,32 @@ Lambdas that load several tables are split evenly between them; a model Lambda i
 | [pct](pct.md) | incoming | $0.006 |
 | [osm](osm.md) | incoming | $0.029 |
 | [osm_path_gradients](osm_path_gradients.md) | incoming | <$0.001 |
-| **Total** | | **$0.43** |
+| [dfe_school_applications_offers](dfe_school_applications_offers.md) | incoming | $0.002 |
+| [dfe_school_applications_offers](lake/dfe_school_applications_offers.md) | lake | <$0.001 |
+| [dfe_school_census](dfe_school_census.md) | incoming | $0.014 |
+| [dfe_school_census](lake/dfe_school_census.md) | lake | <$0.001 |
+| [dfe_school_census_year_groups](lake/dfe_school_census_year_groups.md) | lake | $0.002 |
+| [ons_population_estimates](ons_population_estimates.md) | incoming | $0.016 |
+| [ons_population_estimates_syoa](lake/ons_population_estimates_syoa.md) | lake | $0.004 |
+| [ons_births](ons_births.md) | incoming | $0.005 |
+| [ons_births](lake/ons_births.md) | lake | <$0.001 |
+| [dfe_school_capacity](dfe_school_capacity.md) | incoming | $0.013 |
+| [dfe_school_capacity](lake/dfe_school_capacity.md) | lake | <$0.001 |
+| [dfe_school_capacity_forecasts](lake/dfe_school_capacity_forecasts.md) | lake | <$0.001 |
+| [dfe_school_planning_areas](lake/dfe_school_planning_areas.md) | lake | <$0.001 |
+| [gias](gias.md) | incoming | $0.002 |
+| [gias_establishments](lake/gias_establishments.md) | lake | <$0.001 |
+| [gias_links](lake/gias_links.md) | lake | <$0.001 |
+| [gias_school_lineage](lake/gias_school_lineage.md) | lake | <$0.001 |
+| [ofsted_inspections](ofsted_inspections.md) | incoming | $0.006 |
+| [ofsted_inspections](lake/ofsted_inspections.md) | lake | <$0.001 |
+| [dfe_sen_schools](dfe_sen_schools.md) | incoming | $0.003 |
+| [dfe_sen_schools](lake/dfe_sen_schools.md) | lake | <$0.001 |
+| [ofsted_parent_view](ofsted_parent_view.md) | incoming | $0.003 |
+| [parent_view_responses](lake/parent_view_responses.md) | lake | $0.001 |
+| [parent_view_schools](lake/parent_view_schools.md) | lake | <$0.001 |
+| [dfe_ks2_schools](dfe_ks2_schools.md) | incoming | $0.001 |
+| [dfe_ks2_schools](lake/dfe_ks2_schools.md) | lake | <$0.001 |
+| **Total** | | **$0.51** |
 
-The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days.
+The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births`, `dfe_school_capacity`, `gias`, `ofsted_inspections`, `dfe_sen_schools`, `ofsted_parent_view` and `dfe_ks2_schools` on 2026-12-04.
