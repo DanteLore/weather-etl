@@ -27,8 +27,8 @@ gov.uk "State-funded school inspections and outcomes: management information": h
 |---|---|---|
 | `mi-2005-2015` | "Management information - schools - 1 September 2005 to 31 August 2015" (xlsx, sheet "2005-2015 Inspections"; published December 2015) | Section 5 inspections, Sep 2005–Aug 2015 (66,844) |
 | `mi-2015-2019` | "Management information - schools - 1 September 2015 to 31 August 2019" (csv) | All inspections, 2015/16–2018/19 (23,109) |
-| `ytd-<yyyy-mm-dd>` | "Management information - state-funded schools - all inspections - year to date published by <date>" (csv), every month from November 2019 to October 2026 (81 files) | Inspections published in the academic year to that date. From January 2026 the report-card files run on from November 2025 rather than restarting in September |
-| `latest-<yyyy-mm-dd>` | "… latest inspections as at <date>" (csv), the latest month only | Each open school's latest full, latest graded (OEIF) and latest ungraded inspection, with the URN at the time |
+| `ytd-<yyyy-mm-dd>` | "Management information - state-funded schools - all inspections - year to date published by <date>" (csv), every month from November 2019 to November 2026 (82 files) | Inspections published in the academic year to that date. The January to October 2026 files hold the report-card inspections from November 2025 on; the November 2026 file restarts with inspections from September 2026 |
+| `latest-<yyyy-mm-dd>` | "… latest inspections as at <date>" (csv), the latest month at each load (October and November 2026 so far) | Each open school's latest full, latest graded (OEIF) and latest ungraded inspection, with the URN at the time |
 
 The official statistics "State-funded schools inspections and outcomes as at …" are drawn from the same data. The monthly files before October 2019 aren't loaded; the 2015–2019 file covers them.
 
@@ -38,7 +38,7 @@ Open Government Licence v3.0. Source: Ofsted.
 
 ## Location
 
-On 2026-12-04: 84 files, 19,341,432 values, 122,398 distinct inspections.
+On 2026-12-21: 86 files, 20,986,791 values, 123,556 distinct inspections.
 
 | Table | S3 | Format |
 |---|---|---|
@@ -79,15 +79,15 @@ python ofsted_inspections/ofsted_inspections_load.py --lake-only
 
 ## Freshness & update cadence
 
-Monthly: Ofsted publishes each month's files early the following month or so. Rerunning the loader picks up new monthly files and the newest latest-inspections file (the earlier latest-inspections partition stays, but the lake reads only the newest). Loaded 2026-12-04, files to 31 October 2026.
+Monthly: Ofsted publishes each month's files early the following month or so. Rerunning the loader picks up new monthly files and the newest latest-inspections file (earlier latest-inspections partitions stay: the lake uses them all for inspections found nowhere else, and only the newest for successor URNs). Loaded 2026-12-21, files to 30 November 2026.
 
 ## Running costs (estimated)
 
-From the S3 size on 2026-12-04. Method: [gov-etl README](README.md#running-costs).
+From the S3 size on 2026-12-21. Method: [gov-etl README](README.md#running-costs).
 
 | Item | Basis | Est. $/month |
 |---|---|---|
-| S3 storage | 0.258 GB (source files 0.203, Parquet 0.055), 168 objects | $0.006 |
+| S3 storage | 0.279 GB (source files 0.220, Parquet 0.059), 172 objects | $0.006 |
 | **Total** | | **$0.006** |
 
 ## Known issues & caveats
@@ -103,6 +103,7 @@ From the S3 size on 2026-12-04. Method: [gov-etl README](README.md#running-costs
 - **Codes**: `9` = no judgement, `8` = does not apply (2005–2015), `NULL` / blank = not applicable. In the report-card files a few cells hold `09/01/1900`, which is the code 9 formatted as a date; it is kept as published here and put back to `9` in the lake.
 - **The 2005–2015 file has section 5 inspections only** (no section 8 monitoring visits). It describes schools as at the inspection, but their open/closed status as at November 2015.
 - **Year-to-date files are by publication date**, so an inspection in July can appear first in the next academic year's file. Monthly files repeat inspections; the lake de-duplicates.
+- **Late reports can miss the year-to-date files.** The November 2026 file restarted with inspections from September 2026, so ten inspections from June and July 2026 with reports published in November are only in the latest-inspections file.
 - **Autumn 2025.** 60 inspections under the old framework (10 September to 22 October 2025) are in the October–December 2025 year-to-date files. The report-card files start with inspections from 11 November 2025.
 - **COVID**: routine inspection was suspended in March 2020. Inspections in 2020/21 are mostly monitoring visits; routine graded inspections show again from September 2021.
 
