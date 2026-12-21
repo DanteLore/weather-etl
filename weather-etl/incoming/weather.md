@@ -36,18 +36,18 @@ Met Office DataHub terms apply. Free tier available for non-commercial use. Chec
 | observation_ts | timestamp | No | Primary (with site_id) | Observation timestamp |
 | site_id | string | No | Primary (with observation_ts) | Met Office site identifier. Joins to `lake.weather_stations.site_id` |
 | site_name | string | No | | Human-readable station name |
-| site_country | string | No | | Country the station is in |
+| site_country | string | No | | Country the station is in. In capitals: `ENGLAND`, `SCOTLAND`, `WALES`, `NORTHERN IRELAND`, `IRELAND`, `ISLE OF MAN` or `CHANNEL ISLANDS`. For the UK only, leave out the last three |
 | site_continent | string | No | | Continent the station is in |
 | site_elevation | double | No | | Station elevation in metres |
 | lat | double | No | | Station latitude, WGS84 |
 | lon | double | No | | Station longitude, WGS84 |
-| wind_direction | string | Yes | | Wind direction as a compass bearing string |
-| wind_speed | double | Yes | | Wind speed |
-| screen_relative_humidity | double | Yes | | Relative humidity at screen level |
-| pressure | double | Yes | | Atmospheric pressure |
-| pressure_tendency | string | Yes | | Pressure tendency (rising/falling/steady) |
+| wind_direction | string | Yes | | Direction the wind blows from, as a 16-point compass bearing, e.g. `SW` or `NNE` |
+| wind_speed | double | Yes | | Mean wind speed. **Units changed in February 2026: mph before, m/s after.** See Known issues & caveats |
+| screen_relative_humidity | double | Yes | | Relative humidity at screen level (%) |
+| pressure | double | Yes | | Mean sea level pressure in hPa |
+| pressure_tendency | string | Yes | | Pressure tendency: `R` rising, `F` falling or `S` steady |
 | temperature | double | Yes | | Air temperature in °C |
-| dew_point | double | Yes | | Dew point temperature in °C |
+| dew_point | double | Yes | | Dew point temperature in °C. Always null from 13 February 2026 |
 | visibility | int | Yes | | Visibility in metres |
 | weather_type | int | Yes | | Met Office weather type code |
 | year | string | No | Partition key | Partition: year of observation |
@@ -83,6 +83,7 @@ Querying it: a full scan reads about 2.61 GB, roughly $0.013 per query (Athena b
 - CHIVENOR station produced a run of implausible temperature readings in July 2022 (below −5°C). These are excluded in `lake.weather` but are present here in the raw table.
 - The API can return multiple observations within the same hour for the same site. Duplicates are not removed here; deduplication happens in `lake.weather` using a window function keyed on `(hour(observation_ts), site_id)`.
 - Some sites return no observations for a given period; these are absent from the table rather than present as nulls.
+- **Wind speed changes units part-way through:** mph from DataPoint (up to 5 January 2026), m/s from DataHub (from 13 February 2026). Values are stored as received. See [`lake.weather`](../lake/weather.md) for the conversion and sources.
 - The ETL was originally written against the older DataPoint API. The legacy `datapoint_etl/` module is still in the repo but inactive; all current writes come from `datahub_etl/`.
 
 ## Interested parties
