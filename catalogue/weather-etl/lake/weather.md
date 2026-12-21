@@ -34,18 +34,18 @@ Met Office DataHub terms apply. Free tier available for non-commercial use. Chec
 | observation_ts | timestamp | No | Primary (with site_id) | Observation timestamp, deduplicated to one row per station per hour |
 | site_id | string | No | Primary (with observation_ts) | Met Office site identifier. Joins to `lake.weather_stations.site_id` |
 | site_name | string | No | | Human-readable station name |
-| site_country | string | No | | Country the station is in |
+| site_country | string | No | | Country the station is in. In capitals: `ENGLAND`, `SCOTLAND`, `WALES`, `NORTHERN IRELAND`, `IRELAND`, `ISLE OF MAN` or `CHANNEL ISLANDS`. For the UK only, leave out the last three |
 | site_continent | string | No | | Continent the station is in |
 | site_elevation | double | No | | Station elevation in metres |
 | lat | double | No | | Station latitude, WGS84 |
 | lon | double | No | | Station longitude, WGS84 |
-| wind_direction | string | Yes | | Wind direction as a compass bearing string |
-| wind_speed | double | Yes | | Wind speed |
-| screen_relative_humidity | double | Yes | | Relative humidity at screen level |
-| pressure | double | Yes | | Atmospheric pressure |
-| pressure_tendency | string | Yes | | Pressure tendency (rising/falling/steady) |
+| wind_direction | string | Yes | | Direction the wind blows from, as a 16-point compass bearing, e.g. `SW` or `NNE` |
+| wind_speed | double | Yes | | Mean wind speed. **Units changed in February 2026: mph before, m/s after.** See Known issues & caveats |
+| screen_relative_humidity | double | Yes | | Relative humidity at screen level (%) |
+| pressure | double | Yes | | Mean sea level pressure in hPa |
+| pressure_tendency | string | Yes | | Pressure tendency: `R` rising, `F` falling or `S` steady |
 | temperature | double | Yes | | Air temperature in °C |
-| dew_point | double | Yes | | Dew point temperature in °C |
+| dew_point | double | Yes | | Dew point temperature in °C. Always null from 13 February 2026 |
 | visibility | int | Yes | | Visibility in metres |
 | weather_type | int | Yes | | Met Office weather type code |
 | year | bigint | No | Partition key | Partition: year of observation |
@@ -80,6 +80,9 @@ Querying it: a full scan reads about 0.08 GB, roughly <$0.001 per query (Athena 
 
 ## Known issues & caveats
 
+- **Wind speed changes units part-way through.** It's in mph up to 5 January 2026 and in m/s from 13 February 2026, because the source moved from the Met Office DataPoint API to DataHub and the values aren't converted. Comparing or averaging across that date gives wrong answers. To get m/s throughout: `case when observation_ts < timestamp '2026-02-01 00:00:00' then wind_speed * 0.44704 else wind_speed end`. Units are from the [DataPoint API reference](https://www.metoffice.gov.uk/binaries/content/assets/metofficegovuk/pdf/data/datapoint_api_reference.pdf) and the [DataHub glossary](https://datahub.metoffice.gov.uk/docs/glossary?models=mo-land-observations). The data agrees: for the same stations and months, 2025 values average 2.17 times those of 2026 (1 m/s is 2.24 mph).
+- **No data from 6 January to 12 February 2026**, between the old source closing and the new one starting. Station coverage builds up over the first week or so after that. Winter 2025/26 and annual 2026 figures miss these weeks.
+- **No dew point from 13 February 2026.** The new source doesn't provide it, so the column is null.
 - CHIVENOR July 2022: a run of implausible sub-−5°C readings is hard-filtered out in the rebuild SQL. The raw data is still present in `incoming.weather` if you need it.
 - Deduplication keeps the *latest* observation timestamp within each station-hour, not the first. In practice the difference is negligible but worth knowing if timestamp precision matters.
 - The table is fully deleted and rebuilt nightly, so any Athena query running against it around 06:00 UTC may see an empty or partial result. Queries should be scheduled to run after the rebuild completes.

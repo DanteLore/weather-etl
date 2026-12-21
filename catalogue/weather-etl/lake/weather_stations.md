@@ -33,7 +33,7 @@ Met Office DataHub terms apply. Station metadata is not subject to additional re
 |---|---|---|---|---|
 | site_id | string | No | Primary | Met Office site identifier. Joins to `incoming.weather.site_id` and `lake.weather.site_id` |
 | site_name | string | No | | Human-readable station name |
-| site_country | string | No | | Country the station is in |
+| site_country | string | No | | Country the station is in. In capitals: `ENGLAND`, `SCOTLAND`, `WALES`, `NORTHERN IRELAND`, `IRELAND`, `ISLE OF MAN` or `CHANNEL ISLANDS`. For the UK only, leave out the last three |
 | site_elevation | double | No | | Station elevation in metres |
 | lat | double | No | | Station latitude, WGS84 |
 | lon | double | No | | Station longitude, WGS84 |
