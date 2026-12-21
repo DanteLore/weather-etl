@@ -38,8 +38,8 @@ Realtime Trains free tier: personal and non-commercial use only, under RTT's [Te
 | operator_name | string | No | | Operator name |
 | is_bus | boolean | No | | Rail replacement bus |
 | direction | string | Yes | | `up` (towards London) or `down` (away from London), from the first and last tracked stations. Null if both are the same station |
-| corridor_origin | string | No | | First tracked station called at |
-| corridor_destination | string | No | | Last tracked station called at |
+| corridor_origin | string | No | | First tracked station called at. Not where the train started: one from Plymouth that calls at Newbury has `NBY` here. Codes are listed under Known issues & caveats |
+| corridor_destination | string | No | | Last tracked station called at. Not necessarily where the train ends |
 | corridor_calls | bigint | No | | Number of tracked public calls (2 or more) |
 | stations_called | string | No | | Comma-separated tracked stations called at |
 | scheduled_departure_local_ts | timestamp | No | | Public time at `corridor_origin`, UK local time |
@@ -108,12 +108,16 @@ Querying it: a full scan reads about 2 MB, roughly $0.00005 per query (Athena bi
 ## Known issues & caveats
 
 - **Measured inside the corridor only.** Origin, destination and lateness are at the first and last *tracked* stations. A Paddington to Plymouth train that stops at Newbury has `corridor_destination` Newbury, so its lateness there is a departure lateness (see `destination_call_type`).
+- **Station codes, west to east:** `NBY` Newbury, `NRC` Newbury Racecourse, `THA` Thatcham, `MDG` Midgham, `AMT` Aldermaston, `THE` Theale, `RDW` Reading West, `RDG` Reading, `PAD` London Paddington. `stations_called` lists them alphabetically, not in calling order.
+- **Newbury to Paddington trains:** filter on `direction = 'up'`, `stations_called like '%NBY%'` and `corridor_destination = 'PAD'`. This includes trains from further west that call at Newbury. To see where a train started, use `origin_crs` in [`lake.hsp_services`](hsp_services.md).
+- **Days with missing data:** 27 August 2026 has no rows, and 28 August, 28 September and 10 November 2026 have only 3 each (a normal weekday has about 600). Trains did run: `lake.hsp_services` has 95 to 101 Newbury-line trains on each of those days. Leave these days out of daily counts and averages. Checked 2026-12-21.
 - **Terminated and started short are only seen inside the corridor.** A train that ended before reaching the corridor shows as fully cancelled. RTT can also show `TERMINATES` at Paddington when a train planned to continue beyond it ends there.
 - **Planned changes aren't cancellations here.** A train removed or cut back in the timetable in advance doesn't appear, or appears with its changed calls. Join [`lake.nr_schedule_days`](nr_schedule_days.md) on `train_uid` and `departure_date = run_date` to see those (from 2026-11-10).
 - **Responsibility groups aren't available yet** (see [`incoming.rtt_reasons`](../incoming/rtt_reasons.md)).
 - **PPM uses 5 minutes for every service.** Official PPM allows 10 minutes for long-distance services, such as GWR's West of England trains through Newbury, so `is_ppm` is stricter than the official figure for those.
 - **Short-formed is relative to the train's own usual formation.** No source gives the planned formation (see BRIEF.md), so a train that always runs short won't be flagged. Formations change at timetable changes; `train_uid` usually changes too, which resets the comparison.
-- **No through trains between Thatcham and Paddington on Sundays.** There were none on any of the 17 Sundays loaded: Sunday trains from Newbury run to Reading only. This is the timetable, not missing data.
+- **No through trains between Thatcham and Paddington on Sundays.** There were none on any of the 24 Sundays from 12 July to 20 December 2026. This applies to Thatcham only: trains calling at both Newbury and Paddington ran on 22 of those Sundays, about 7 each way. The other two, 11 October and 29 November, had none.
+- **Part-cancelled trains can still be on time.** `is_on_time` and `is_ppm` are false only if the train was cancelled at its `corridor_destination`. One that skipped other stops but arrived on time counts as on time.
 - Times are UK local time.
 - A service whose tracked calls cross midnight can be split between two daily loads, and is then missing if either day has only one tracked call.
 

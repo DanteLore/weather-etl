@@ -2,7 +2,7 @@
 
 ## Description
 
-Every published Ofsted inspection of a state-funded school in England from September 2005 to the latest monthly file (122,398 inspections to October 2026), one row per inspection number. Each row has:
+Every published Ofsted inspection of a state-funded school in England from September 2005 to the latest monthly file (123,556 inspections, published to November 2026), one row per inspection number. Each row has:
 
 - the school as at the inspection;
 - the inspection's type and dates;
@@ -14,7 +14,7 @@ Every published Ofsted inspection of a state-funded school in England from Septe
 
 Judgements are **not** mapped onto one scale across schemes.
 
-Built from [`incoming.ofsted_inspections_values`](../ofsted_inspections.md). An inspection in several monthly files is taken from the latest file.
+Built from [`incoming.ofsted_inspections_values`](../ofsted_inspections.md). An inspection in several monthly files is taken from the latest file. An inspection in none of them is taken from a "latest inspections" file, which holds each open school's latest full inspection (`source` starts `latest-`).
 
 ## Classification
 
@@ -36,7 +36,7 @@ Open Government Licence v3.0. Source: Ofsted.
 
 - S3: `s3://dantelore.data.lake/ofsted_inspections/`
 - Glue: `lake.ofsted_inspections`
-- Format: Parquet, not partitioned. 122,398 rows
+- Format: Parquet, not partitioned. 123,556 rows
 
 ## Field spec
 
@@ -92,32 +92,33 @@ order by 2
 
 `github.com/dantelore/gov-etl`, `ofsted_inspections/lake_ofsted_inspections.sql`, run by `ofsted_inspections_load.py` (also `--lake-only`): deletes the lake folder and rebuilds with an Athena `INSERT`, then runs the checks. It joins `lake.gias_school_lineage`, so load GIAS first.
 
-Quality checks (results 2026-12-04):
+Quality checks (results 2026-12-21):
 
 | Check | Kind | Result |
 |---|---|---|
-| URNs and inspection numbers well formed; no inspection repeated within a file | Fails the load (source files) | Pass, 84 files |
+| URNs and inspection numbers well formed; no inspection repeated within a file | Fails the load (source files) | Pass, 86 files |
 | One row per inspection number | Fails the load | 0 duplicates |
-| Lake inspections = distinct inspection numbers in incoming | Fails the load | 122,398 = 122,398 |
+| Lake inspections = distinct inspection numbers in incoming | Fails the load | 123,556 = 123,556 |
+| Inspections found only in a "latest inspections" file | Reported | 10 (June–July 2026, published November 2026) |
 | Every inspection has a start date; overall grades within 1–4 | Fails the load | Pass |
 | Publication date before start date | Reported | 1 (inspection 280637, 2006, as published) |
-| Inspection URN in GIAS | Reported | All 122,398 found |
-| Inspection start within the URN's GIAS open period | Reported | 33 before the open date, 18 after the close date (mostly academies inspected under their old URN a few months after GIAS closed it, e.g. on moving trust); 85,572 can't be checked because GIAS has no open date |
-| Inspections per year and scheme | Reported | 5,000–8,300 a year 2005/06–2018/19; 3,247 in 2019/20 (to March 2020), 1,032 in 2020/21 (monitoring), 4,640–7,271 since; 2025/26: 60 under the old framework and 3,336 report cards to October 2026 |
-| Inspections attributed in the latest file to a successor URN | Reported | 1,708 inspections, 1,681 current schools |
+| Inspection URN in GIAS | Reported | All 123,556 found |
+| Inspection start within the URN's GIAS open period | Reported | 33 before the open date, 18 after the close date (mostly academies inspected under their old URN a few months after GIAS closed it, e.g. on moving trust); 86,056 can't be checked because GIAS has no open date |
+| Inspections per year and scheme | Reported | 5,000–8,300 a year 2005/06–2018/19; 3,247 in 2019/20 (to March 2020), 1,032 in 2020/21 (monitoring), 4,640–7,271 since; 2025/26: 60 under the old framework and 3,346 report cards; 2026/27: 1,148 report cards published to November 2026 |
+| Inspections attributed in the latest file to a successor URN | Reported | 1,713 inspections, 1,683 current schools |
 | West Berkshire (869) | Reported | 15–34 inspections a year (1 in 2020/21); Thatcham schools' recent inspections listed, e.g. Francis Baily Primary: graded 3 (Nov 2023), report card (May 2026) |
 
 ## Freshness & update cadence
 
-Rebuilt by the loader after each monthly file. Built 2026-12-04, inspections published to 31 October 2026.
+Rebuilt by the loader after each monthly file. Built 2026-12-21, inspections published to 30 November 2026.
 
 ## Running costs (estimated)
 
-From the S3 size on 2026-12-04. Method: [gov-etl README](../README.md#running-costs). Each rebuild scans about 0.06 GB.
+From the S3 size on 2026-12-21. Method: [gov-etl README](../README.md#running-costs). Each rebuild scans about 0.06 GB.
 
 | Item | Basis | Est. $/month |
 |---|---|---|
-| S3 storage | 0.014 GB, 2 objects | <$0.001 |
+| S3 storage | 0.014 GB, 3 objects | <$0.001 |
 | **Total** | | **<$0.001** |
 
 ## Known issues & caveats
@@ -133,6 +134,7 @@ From the S3 size on 2026-12-04. Method: [gov-etl README](../README.md#running-co
 - **Converted academies are often "new" to Ofsted.** An academy gets a new URN and is usually not inspected for some years after conversion; its first inspection under the new URN can be years later. The predecessor's inspections stay under the old URN. Use `lineage_id`, or `previous_inspection_urn`, to see them together.
 - **The 2005–2015 data has section 5 inspections only**: no monitoring visits before 2015.
 - **Ungraded inspections** (section 8 short inspections of good and outstanding schools, 2015–2025) give an outcome, not a grade; `overall_effectiveness` is null for them, and the school keeps its previous grade.
+- **76 inspections are missing** (March 2020 to July 2025, mostly summer terms). Their reports came out after the year-to-date files had moved on to the next year. The latest-inspections file gives them only as a school's latest graded or ungraded inspection, under different field names (`Latest OEIF …`), which the lake doesn't map. They can be read in `incoming.ofsted_inspections_values`.
 - **COVID**: routine inspection stopped in March 2020; 2020/21 is almost all monitoring visits.
 - A few report-card cells were published as `09/01/1900` (the code 9 formatted as a date); the lake puts these back to `9`.
 - School details (name, LA, phase) are as published with the inspection, not as now; use GIAS for current details.

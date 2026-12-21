@@ -157,4 +157,4 @@ One line per dataset. For full details, follow the link.
 | [lake.parent_view_responses](gov-etl/lake/parent_view_responses.md) | Parent View answers by school, period, question and option |
 | [lake.parent_view_schools](gov-etl/lake/parent_view_schools.md) | Parent View by school and period: submissions, % recommend, % happy, % safe |
 | [dfe_ks2_schools](gov-etl/dfe_ks2_schools.md) | DfE key stage 2 attainment by school, EES data sets as published |
-| [lake.dfe_ks2_schools](gov-etl/lake/dfe_ks2_schools.md) | KS2 results by school and year, 2023-2025 |
+| [lake.dfe_ks2_schools](gov-etl/lake/dfe_ks2_schools.md) | KS2 results by school and year, 2023-2026 |
