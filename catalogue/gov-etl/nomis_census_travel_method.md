@@ -4,6 +4,8 @@
 
 Census 2021 counts of how working residents travel to work: work from home, train, bus, driving a car, car passenger, bicycle, on foot and so on. One row per area, one column per method. Covers every output area (OA), LSOA, MSOA, local authority and ward in England and Wales, so it can be read at street-block level or compared across towns. Resident-based: counts where people live, not where they work. Useful for car dependency, the share commuting by bus or train, and modal split around a development site.
 
+Modelled version, with town and local authority names: [`lake.nomis_census_travel_method`](lake/nomis_census_travel_method.md).
+
 ## Classification
 
 Public. Aggregated Census data; no personal data.

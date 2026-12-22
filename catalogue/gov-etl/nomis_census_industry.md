@@ -7,6 +7,8 @@ sector (SIC section), for all 7,638 electoral wards in England and Wales. One ro
 with 18 industry group columns plus a total. Resident-based — counts where people live, not
 where they work. Useful for understanding the economic character of neighbourhoods.
 
+Modelled version, with town and local authority names: [`lake.nomis_census_industry`](lake/nomis_census_industry.md).
+
 ## Classification
 
 Public. Aggregated Census data; no personal data (minimum ward-level aggregation).
@@ -79,7 +81,7 @@ Querying it: a full scan reads about 0.00 GB, roughly <$0.001 per query (Athena 
 
 - Resident-based, not workplace-based. A ward with many commuters will show their industry
   in the ward where they live, not where they work.
-- Ward boundaries used are the 2021 Census wards (TYPE153 in Nomis). These differ from
+- Ward boundaries are 2022 wards (TYPE153 in Nomis). These differ from
   pre-2023 ward boundaries used in some other datasets.
 - Some counts may be suppressed or rounded by ONS for disclosure control.
 

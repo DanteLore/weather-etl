@@ -4,6 +4,8 @@
 
 Census 2021 origin-destination flows: how many working residents of each area work in each other area. One row per home area, workplace area and place-of-work category. Loaded at output area level (10.7 million flows), MSOA level (1.86 million) and local authority level (75,000) for all of England and Wales. Shows where residents actually commute to, e.g. how many people living in Thatcham work in Newbury, Reading, Basingstoke or London.
 
+Modelled version, with town and local authority names: [`lake.nomis_census_commute_flows`](lake/nomis_census_commute_flows.md).
+
 ## Classification
 
 Public. Aggregated Census data; no personal data.
@@ -43,13 +45,13 @@ The population is all usual residents aged 16 and over, so each home area's rows
 
 ## Common queries
 
-Where Thatcham residents work (Thatcham's MSOAs are West Berkshire 011, 014, 016 and 017; 011 also covers Colthrop and Crookham to the east):
+Where Thatcham residents work, roughly (West Berkshire 014, 016 and 017 are wholly in Thatcham; 011 is mostly countryside to the east, with a quarter of its residents in the town, so it is left out). For exact town figures use [`lake.nomis_census_commute_flows`](lake/nomis_census_commute_flows.md):
 
 ```sql
 select workplace_name, sum(count) as people
 from incoming.nomis_census_commute_flows
 where geography_level = 'msoa'
-  and home_code in ('E02003377', 'E02003380', 'E02003382', 'E02003383')
+  and home_code in ('E02003380', 'E02003382', 'E02003383')
   and place_of_work_code = 3
 group by 1 order by 2 desc limit 20
 ```

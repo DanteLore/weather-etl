@@ -158,3 +158,11 @@ One line per dataset. For full details, follow the link.
 | [lake.parent_view_schools](gov-etl/lake/parent_view_schools.md) | Parent View by school and period: submissions, % recommend, % happy, % safe |
 | [dfe_ks2_schools](gov-etl/dfe_ks2_schools.md) | DfE key stage 2 attainment by school, EES data sets as published |
 | [lake.dfe_ks2_schools](gov-etl/lake/dfe_ks2_schools.md) | KS2 results by school and year, 2023-2026 |
+| [ons_output_area_lookup_2021](gov-etl/ons_output_area_lookup_2021.md) | Which LSOA, MSOA, ward, local authority and town (built-up area) each 2021 output area is in |
+| [lake.census_areas](gov-etl/lake/census_areas.md) | One row per Census 2021 area (OA to local authority) with its town, local authority and region |
+| [lake.nomis_census_commute_flows](gov-etl/lake/nomis_census_commute_flows.md) | Census 2021 home-to-workplace flows with names and towns at both ends, and live-and-work-in-the-same-area flags |
+| [lake.nomis_census_occupation](gov-etl/lake/nomis_census_occupation.md) | Census 2021 occupation of residents by ward, with town and local authority |
+| [lake.nomis_census_industry](gov-etl/lake/nomis_census_industry.md) | Census 2021 industry of residents by ward, with town and local authority |
+| [lake.nomis_census_travel_method](gov-etl/lake/nomis_census_travel_method.md) | Census 2021 method of travel to work by area, with town and local authority |
+| [lake.nomis_census_travel_distance](gov-etl/lake/nomis_census_travel_distance.md) | Census 2021 distance travelled to work by area, with town and local authority |
+| [lake.nomis_census_car_availability](gov-etl/lake/nomis_census_car_availability.md) | Census 2021 cars or vans per household by area, with town and local authority |

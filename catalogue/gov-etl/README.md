@@ -2,7 +2,7 @@
 
 Datasets produced by the [gov-etl](https://github.com/dantelore/gov-etl) pipeline. Open government data from UK public bodies — ONS, OS, HM Land Registry, Environment Agency, DfT, VOA, and others. All datasets are public and licensed under the Open Government Licence unless noted otherwise in the individual entry.
 
-All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`, `gias_establishments`, `gias_links`, `gias_school_lineage`, `ofsted_inspections`, `dfe_sen_schools`, `parent_view_responses`, `parent_view_schools`, `dfe_ks2_schools`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
+All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`, `gias_establishments`, `gias_links`, `gias_school_lineage`, `ofsted_inspections`, `dfe_sen_schools`, `parent_view_responses`, `parent_view_schools`, `dfe_ks2_schools`, `census_areas`, `nomis_census_commute_flows`, `nomis_census_occupation`, `nomis_census_industry`, `nomis_census_travel_method`, `nomis_census_travel_distance`, `nomis_census_car_availability`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
 
 ## Load cadence
 
@@ -84,6 +84,14 @@ Coordinate columns are `x_coordinate` (easting) and `y_coordinate` (northing) in
 | [lake.parent_view_schools](lake/parent_view_schools.md) | `lake.parent_view_schools` | Parent View by school and period: submissions, % recommend, % happy, % safe |
 | [dfe_ks2_schools](dfe_ks2_schools.md) | `incoming.dfe_ks2_schools_values` | DfE key stage 2 attainment by school (EES performance and school information data sets) as published |
 | [lake.dfe_ks2_schools](lake/dfe_ks2_schools.md) | `lake.dfe_ks2_schools` | KS2 results by school and year, 2023-2026: RWM expected/higher, progress (2023, 2026), disadvantaged pupils |
+| [ons_output_area_lookup_2021](ons_output_area_lookup_2021.md) | `incoming.ons_output_area_lookup_2021` | Which LSOA, MSOA, ward, local authority and town (built-up area) each 2021 output area is in |
+| [lake.census_areas](lake/census_areas.md) | `lake.census_areas` | One row per Census 2021 area (OA to local authority) with its town, local authority and region |
+| [lake.nomis_census_commute_flows](lake/nomis_census_commute_flows.md) | `lake.nomis_census_commute_flows` | Census 2021 home-to-workplace flows with names and towns at both ends, and live-and-work-in-the-same-area flags |
+| [lake.nomis_census_occupation](lake/nomis_census_occupation.md) | `lake.nomis_census_occupation` | Census 2021 occupation of residents by ward, with town and local authority |
+| [lake.nomis_census_industry](lake/nomis_census_industry.md) | `lake.nomis_census_industry` | Census 2021 industry of residents by ward, with town and local authority |
+| [lake.nomis_census_travel_method](lake/nomis_census_travel_method.md) | `lake.nomis_census_travel_method` | Census 2021 method of travel to work by area, with town and local authority |
+| [lake.nomis_census_travel_distance](lake/nomis_census_travel_distance.md) | `lake.nomis_census_travel_distance` | Census 2021 distance travelled to work by area, with town and local authority |
+| [lake.nomis_census_car_availability](lake/nomis_census_car_availability.md) | `lake.nomis_census_car_availability` | Census 2021 cars or vans per household by area, with town and local authority |
 | [pct](pct.md) | `incoming.pct_commute_zones`, `_commute_od`, `_school_zones`, `_schools`, `_route_network` | Propensity to Cycle Tool: cycling now (2011) and under scenarios, by area, home-work pair, school and road segment |
 | [osm](osm.md) | `incoming.osm_paths`, `incoming.osm_points` | OpenStreetMap roads and paths (6.6M ways) with cycling tags and node IDs, plus crossings, barriers and cycle parking, England |
 | [osm_path_gradients](osm_path_gradients.md) | `incoming.osm_path_gradients` | Climb and steepest 50 m of every road and path where the 1m lidar is loaded |
@@ -165,6 +173,14 @@ Lambdas that load several tables are split evenly between them; a model Lambda i
 | [parent_view_schools](lake/parent_view_schools.md) | lake | <$0.001 |
 | [dfe_ks2_schools](dfe_ks2_schools.md) | incoming | $0.003 |
 | [dfe_ks2_schools](lake/dfe_ks2_schools.md) | lake | <$0.001 |
+| [ons_output_area_lookup_2021](ons_output_area_lookup_2021.md) | incoming | <$0.001 |
+| [census_areas](lake/census_areas.md) | lake | <$0.001 |
+| [nomis_census_commute_flows](lake/nomis_census_commute_flows.md) | lake | $0.003 |
+| [nomis_census_occupation](lake/nomis_census_occupation.md) | lake | <$0.001 |
+| [nomis_census_industry](lake/nomis_census_industry.md) | lake | <$0.001 |
+| [nomis_census_travel_method](lake/nomis_census_travel_method.md) | lake | <$0.001 |
+| [nomis_census_travel_distance](lake/nomis_census_travel_distance.md) | lake | <$0.001 |
+| [nomis_census_car_availability](lake/nomis_census_car_availability.md) | lake | <$0.001 |
 | **Total** | | **$0.51** |
 
-The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births`, `dfe_school_capacity`, `gias`, `dfe_sen_schools` and `ofsted_parent_view` on 2026-12-04; `ofsted_inspections` and `dfe_ks2_schools` on 2026-12-21.
+The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births`, `dfe_school_capacity`, `gias`, `dfe_sen_schools` and `ofsted_parent_view` on 2026-12-04; `ofsted_inspections` and `dfe_ks2_schools` on 2026-12-21; `ons_output_area_lookup_2021` and the Census 2021 lake tables on 2026-12-22.

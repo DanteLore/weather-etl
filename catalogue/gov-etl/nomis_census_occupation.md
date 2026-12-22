@@ -8,6 +8,8 @@ ward with 9 occupation group columns plus a total. Resident-based — counts whe
 live, not where they work. Useful for understanding the occupational profile and skill mix
 of neighbourhoods, and as a proxy for income levels.
 
+Modelled version, with town and local authority names: [`lake.nomis_census_occupation`](lake/nomis_census_occupation.md).
+
 ## Classification
 
 Public. Aggregated Census data; no personal data (minimum ward-level aggregation).
@@ -70,10 +72,9 @@ Querying it: a full scan reads about 0.00 GB, roughly <$0.001 per query (Athena 
 ## Known issues & caveats
 
 - Resident-based, not workplace-based. See `nomis_census_industry` caveats — same applies here.
-- Ward boundaries are 2021 Census wards (TYPE153 in Nomis).
+- Ward boundaries are 2022 wards (TYPE153 in Nomis).
 - Some counts may be suppressed or rounded by ONS for disclosure control.
-- There is no direct join key to geography tables beyond `ward_cd` — to join to MSOA-level
-  data you need a ward-to-MSOA lookup (not currently in this data lake).
+- For each ward's local authority and town use [`lake.nomis_census_occupation`](lake/nomis_census_occupation.md).
 
 ## Interested parties
 
