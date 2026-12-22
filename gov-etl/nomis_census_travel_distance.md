@@ -4,6 +4,8 @@
 
 Census 2021 counts of how far working residents travel to work, in distance bands from under 2km to 60km and over, plus those working from home and those with no fixed workplace. One row per area, one column per band, for every output area (OA), LSOA, MSOA, local authority and ward in England and Wales. Distance is the straight line from home to workplace. Useful alongside travel method to see whether short trips that could be walked or cycled are being driven.
 
+Modelled version, with town and local authority names: [`lake.nomis_census_travel_distance`](lake/nomis_census_travel_distance.md).
+
 ## Classification
 
 Public. Aggregated Census data; no personal data.

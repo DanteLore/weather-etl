@@ -4,6 +4,8 @@
 
 Census 2021 counts of households by the number of cars or vans they have: none, one, two, or three or more. One row per area for every output area (OA), LSOA, MSOA, local authority and ward in England and Wales. The standard measure of car ownership and car dependency; households with no car are the ones that rely on buses, walking and lifts.
 
+Modelled version, with town and local authority names: [`lake.nomis_census_car_availability`](lake/nomis_census_car_availability.md).
+
 ## Classification
 
 Public. Aggregated Census data; no personal data.
